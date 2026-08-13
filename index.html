@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>📋 Daftar Amplop Pernikahan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 30px 15px;
+        }
+
+        .container {
+            background: white;
+            max-width: 900px;
+            width: 100%;
+            border-radius: 24px;
+            padding: 30px 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            height: fit-content;
+        }
+
+        h1 {
+            text-align: center;
+            color: #880e4f;
+            font-size: 28px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #ad1457;
+            font-size: 14px;
+            margin-bottom: 25px;
+            opacity: 0.8;
+        }
+
+        .form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .form input {
+            flex: 1;
+            min-width: 160px;
+            padding: 12px 16px;
+            border: 2px solid #f3c4d0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: 0.2s;
+            outline: none;
+        }
+
+        .form input:focus {
+            border-color: #c2185b;
+            box-shadow: 0 0 0 3px rgba(194, 24, 91, 0.15);
+        }
+
+        .form button {
+            background: #c2185b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .form button:hover {
+            background: #880e4f;
+            transform: scale(1.02);
+        }
+
+        .form button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            background: #fce4ec;
+            padding: 14px 18px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            color: #4a1a2a;
+        }
+
+        .stats span {
+            background: white;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-weight: 700;
+            color: #c2185b;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid #f3c4d0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+        }
+
+        th {
+            background: #fce4ec;
+            color: #4a1a2a;
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 2px solid #f3c4d0;
+        }
+
+        td {
+            padding: 12px 12px;
+            border-bottom: 1px solid #f3c4d0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .nominal {
+            font-weight: 600;
+            color: #1b5e20;
+        }
+
+        .kado-badge {
+            background: #fff3e0;
+            color: #bf360c;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .empty {
+            text-align: center;
+            color: #999;
+            padding: 30px 0;
+            font-style: italic;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .actions button {
+            background: #f3c4d0;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #4a1a2a;
+        }
+
+        .actions button:hover {
+            background: #e8a0b4;
+        }
+
+        .btn-danger {
+            background: #ffcdd2 !important;
+            color: #b71c1c !important;
+        }
+        .btn-danger:hover {
+            background: #ef9a9a !important;
+        }
+
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #ad1457;
+            opacity: 0.7;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-weight: 500;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: 0.4s;
+            pointer-events: none;
+            z-index: 999;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: #2e7d32;
+        }
+        .toast.error {
+            background: #c62828;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 18px 12px;
+            }
+            .form button {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <h1>💌 Daftar Amplop</h1>
+        <p class="sub">💒 Pernikahan — data tersimpan di Cloudflare Workers</p>
+
+        <div class="form">
+            <input type="text" id="namaInput" placeholder="Nama pemberi" />
+            <input type="text" id="nominalInput" placeholder="Nominal (contoh: 500000 atau 'kado')" />
+            <button id="tambahBtn">➕ Tambah</button>
+        </div>
+
+        <div class="stats">
+            <div>👥 Total tamu: <span id="totalTamu">0</span></div>
+            <div>💰 Total uang: <span id="totalUang">Rp0</span></div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nama</th>
+                        <th>Nominal / Kado</th>
+                        <th style="text-align:center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr>
+                        <td colspan="4" class="loading">⏳ Memuat data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="actions">
+            <button id="resetBtn" class="btn-danger">🗑️ Hapus Semua</button>
+            <button id="copyBtn">📋 Salin Tabel</button>
+            <button id="printBtn">🖨️ Cetak / PDF</button>
+            <button id="refreshBtn">🔄 Refresh</button>
+        </div>
+        <div class="footer">💾 Data tersimpan di Cloudflare Workers KV — akses dari mana saja.</div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ============================================================
+        //  GANTI URL INI DENGAN URL WORKER KAMU!
+        // ============================================================
+        const API_BASE = 'https://amplop-pernikahan.tomyrafs.workers.dev/api';
+
+        const NAMA = document.getElementById('namaInput');
+        const NOMINAL = document.getElementById('nominalInput');
+        const TAMBAH = document.getElementById('tambahBtn');
+        const TBODY = document.getElementById('tableBody');
+        const TOTAL_TAMU = document.getElementById('totalTamu');
+        const TOTAL_UANG = document.getElementById('totalUang');
+        const RESET = document.getElementById('resetBtn');
+        const COPY = document.getElementById('copyBtn');
+        const PRINT = document.getElementById('printBtn');
+        const REFRESH = document.getElementById('refreshBtn');
+        const TOAST = document.getElementById('toast');
+
+        let toastTimer = null;
+
+        function showToast(message, type = 'success') {
+            TOAST.textContent = message;
+            TOAST.className = 'toast ' + type + ' show';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                TOAST.classList.remove('show');
+            }, 3000);
+        }
+
+        async function loadData() {
+            TBODY.innerHTML = `<tr><td colspan="4" class="loading">⏳ Memuat data...</td></tr>`;
+            try {
+                const resp = await fetch(API_BASE);
+
+                if (!resp.ok) {
+                    throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
+                }
+
+                const data = await resp.json();
+                renderTable(data);
+            } catch (err) {
+                console.error('Load error:', err);
+                TBODY.innerHTML = `<tr><td colspan="4" class="empty">❌ Gagal memuat data: ${err.message}</td></tr>`;
+                showToast('Gagal memuat data: ' + err.message, 'error');
+            }
+        }
+
+        function renderTable(data) {
+            TBODY.innerHTML = '';
+
+            if (!data || data.length === 0) {
+                TBODY.innerHTML = `<tr><td colspan="4" class="empty">✨ Belum ada data. Yuk tambahkan!</td></tr>`;
+                TOTAL_TAMU.textContent = '0';
+                TOTAL_UANG.textContent = 'Rp0';
+                return;
+            }
+
+            let totalUang = 0;
+
+            data.forEach((item, index) => {
+                const isKado = String(item.nominal).toLowerCase().trim() === 'kado';
+                const displayNominal = isKado ?
+                    `<span class="kado-badge">🎁 Kado</span>` :
+                    `Rp${Number(item.nominal).toLocaleString('id-ID')}`;
+
+                if (!isKado && !isNaN(item.nominal)) {
+                    totalUang += Number(item.nominal);
+                }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td><strong>${escHtml(item.nama)}</strong></td>
+                        <td class="nominal">${displayNominal}</td>
+                        <td style="text-align:center;">
+                            <button class="btn-danger" style="padding:4px 12px; border-radius:30px; font-size:13px; cursor:pointer;" onclick="hapusData('${item.id}')">✕</button>
+                        </td>
+                    `;
+                TBODY.appendChild(tr);
+            });
+
+            TOTAL_TAMU.textContent = data.length;
+            TOTAL_UANG.textContent = `Rp${totalUang.toLocaleString('id-ID')}`;
+        }
+
+        function escHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        async function tambahData() {
+            const nama = NAMA.value.trim();
+            let nominal = NOMINAL.value.trim();
+
+            if (nama === '') {
+                showToast('❌ Nama harus diisi!', 'error');
+                NAMA.focus();
+                return;
+            }
+
+            if (nominal === '') nominal = '0';
+
+            const isKado = nominal.toLowerCase().trim() === 'kado';
+            const cleanNominal = nominal.replace(/\./g, '').replace(/,/g, '.').trim();
+            const isAngka = !isNaN(cleanNominal) && cleanNominal !== '';
+
+            if (!isAngka && !isKado) {
+                showToast('❌ Nominal harus angka atau "kado"', 'error');
+                NOMINAL.focus();
+                return;
+            }
+
+            TAMBAH.disabled = true;
+            TAMBAH.textContent = '⏳ Menyimpan...';
+
+            try {
+                const resp = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nama: nama,
+                        nominal: isKado ? 'kado' : cleanNominal
+                    })
+                });
+
+                const result = await resp.json();
+
+                if (result.success) {
+                    showToast('✅ ' + result.message, 'success');
+                    NAMA.value = '';
+                    NOMINAL.value = '';
+                    NAMA.focus();
+                    await loadData();
+                } else {
+                    showToast('❌ ' + result.message, 'error');
+                }
+            } catch (err) {
+                console.error('Save error:', err);
+                showToast('❌ Gagal menyimpan: ' + err.message, 'error');
+            }
+
+            TAMBAH.disabled = false;
+            TAMBAH.textContent = '➕ Tambah';
+        }
+
+        window.hapusData = async function(id) {
+            if (!confirm('Hapus data ini?')) return;
+
+            try {
+                const resp = await fetch(API_BASE + '?id=' + id, {
+                    method: 'DELETE'
+                });
+                const result = await resp.json();
+
+                if (result.success) {
+                    showToast('✅ ' + result.message, 'success');
+                    await loadData();
+                } else {
+                    showToast('❌ ' + result.message, 'error');
+                }
+            } catch (err) {
+                console.error('Delete error:', err);
+                showToast('❌ Gagal hapus: ' + err.message, 'error');
+            }
+        };
+
+        RESET.addEventListener('click', async function() {
+            if (!confirm('⚠️ Hapus SEMUA data amplop? Tindakan ini tidak bisa dibatalkan.')) return;
+
+            try {
+                const resp = await fetch(API_BASE, {
+                    method: 'DELETE'
+                });
+                const result = await resp.json();
+
+                if (result.success) {
+                    showToast('✅ ' + result.message, 'success');
+                    await loadData();
+                } else {
+                    showToast('❌ ' + result.message, 'error');
+                }
+            } catch (err) {
+                console.error('Reset error:', err);
+                showToast('❌ Gagal reset: ' + err.message, 'error');
+            }
+        });
+
+        COPY.addEventListener('click', function() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            let text = 'DAFTAR AMPLOP PERNIKAHAN\n';
+            text += '============================\n';
+            text += `Total Tamu: ${TOTAL_TAMU.textContent}\n`;
+            text += `Total Uang: ${TOTAL_UANG.textContent}\n\n`;
+
+            let index = 1;
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length === 4 && !row.classList.contains('empty') && !row.classList.contains(
+                        'loading')) {
+                    const nama = cells[1].textContent.trim();
+                    const nominal = cells[2].textContent.trim().replace(/\s+/g, ' ');
+                    text += `${index}. ${nama} — ${nominal}\n`;
+                    index++;
+                }
+            });
+
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('📋 Tabel berhasil disalin!', 'success');
+            }).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('📋 Tabel berhasil disalin!', 'success');
+            });
+        });
+
+        PRINT.addEventListener('click', function() {
+            window.print();
+        });
+
+        REFRESH.addEventListener('click', function() {
+            loadData();
+            showToast('🔄 Data diperbarui', 'success');
+        });
+
+        TAMBAH.addEventListener('click', tambahData);
+        NAMA.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                NOMINAL.focus();
+            }
+        });
+        NOMINAL.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                tambahData();
+            }
+        });
+
+        loadData();
+    </script>
+</body>
+</html>
